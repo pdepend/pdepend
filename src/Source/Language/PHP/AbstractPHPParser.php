@@ -4392,12 +4392,32 @@ abstract class AbstractPHPParser
     /**
      * Parses the expression part of a for-statement.
      *
+     * <code>
+     *                                --------
+     * for ($x = 0, $y = 23; $x < $y, $y < 42; ++$x) {}
+     *                                --------
+     * </code>
+     *
+     * A list of expressions is returned as one expression node that holds them.
+     *
      * @throws ParserException
      * @since 0.9.12
      */
     private function parseForExpression(): ?ASTNode
     {
-        return $this->parseOptionalExpression();
+        $this->consumeComments();
+        $this->tokenStack->push();
+
+        $list = $this->builder->buildAstExpression();
+        $this->parseExpressionList($list);
+
+        if (count($list->getChildren()) < 2) {
+            $this->tokenStack->pop();
+
+            return $list->getChildren()[0] ?? null;
+        }
+
+        return $this->setNodePositionsAndReturn($list);
     }
 
     /**

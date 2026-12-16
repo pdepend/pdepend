@@ -19,6 +19,7 @@ Fixed
 -----
 
 - Fixed [#984](https://github.com/pdepend/pdepend/pull/984): Parse PHP 8.4 static member access on a new expression without parentheses, like `new Foo()::$bar`.
+- Fixed [#1000](https://github.com/pdepend/pdepend/pull/1000): Parse several comma separated expressions in the condition of a `for` statement, like `for ($i = 0; $i < 10, $i < $j; ++$i)`.
 
 pdepend-3.0.0 (2026/10/01)
 ==========================
