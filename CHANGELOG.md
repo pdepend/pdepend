@@ -19,6 +19,7 @@ Fixed
 -----
 
 - Fixed [#984](https://github.com/pdepend/pdepend/pull/984): Parse PHP 8.4 static member access on a new expression without parentheses, like `new Foo()::$bar`.
+- Fixed [#999](https://github.com/pdepend/pdepend/pull/999): Parse the exponent assignment operator `**=`.
 
 pdepend-3.0.0 (2026/10/01)
 ==========================

@@ -556,6 +556,9 @@ interface Tokens
     /** Token that represents the 'readonly' constant modifier */
     public const T_READONLY = 167;
 
+    /** Token that represents the '**=' exponent assignment operator */
+    public const T_POW_EQUAL = 168;
+
     /** Token that represents the '?->' nullsafe object operator */
     public const T_NULLSAFE_OBJECT_OPERATOR = 387;
 

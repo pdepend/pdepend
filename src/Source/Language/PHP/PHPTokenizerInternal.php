@@ -347,6 +347,7 @@ class PHPTokenizerInternal implements FullTokenizer
         T_AND_EQUAL => Tokens::T_AND_EQUAL,
         T_MOD_EQUAL => Tokens::T_MOD_EQUAL,
         T_MUL_EQUAL => Tokens::T_MUL_EQUAL,
+        T_POW_EQUAL => Tokens::T_POW_EQUAL,
         T_NAMESPACE => Tokens::T_NAMESPACE,
         T_NAME_FULLY_QUALIFIED => Tokens::T_STRING,
         T_NAME_QUALIFIED => Tokens::T_STRING,

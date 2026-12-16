@@ -219,6 +219,15 @@ class ASTAssignmentExpressionTest extends ASTNodeTestCase
     }
 
     /**
+     * testAssignmentExpressionWithPowEqual
+     */
+    public function testAssignmentExpressionWithPowEqual(): void
+    {
+        $expr = $this->getFirstAssignmentExpressionInFunction();
+        static::assertEquals('**=', $expr->getImage());
+    }
+
+    /**
      * testAssignmentExpressionWithOrEqual
      *
      * @since 1.0.1
