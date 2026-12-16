@@ -294,6 +294,12 @@ abstract class AbstractPHPParser
     /** True while parsing arguments of an attribute expression. */
     private bool $inAttributeArguments = false;
 
+    /** Number of array literals or destructuring lists currently being parsed. */
+    private int $arrayNestingLevel = 0;
+
+    /** Consecutive comma met in a nested array that is not a destructuring list by itself. */
+    private ?Token $nestedConsecutiveComma = null;
+
     /**
      * Internal state flag, that will be set to <b>true</b> when the parser has
      * prefixed a qualified name with the actual namespace.
@@ -6159,6 +6165,7 @@ abstract class AbstractPHPParser
         $useSquaredBrackets = ($endDelimiter === Tokens::T_SQUARED_BRACKET_CLOSE);
         $this->consumeComments();
 
+        ++$this->arrayNestingLevel;
         while ($endDelimiter !== $this->tokenizer->peek()) {
             while (Tokens::T_COMMA === $this->tokenizer->peek()) {
                 $this->consumeToken(Tokens::T_COMMA);
@@ -6181,6 +6188,20 @@ abstract class AbstractPHPParser
                     $this->consumeComments();
                 }
             }
+        }
+
+        --$this->arrayNestingLevel;
+
+        // Only the outermost array can tell that it is a destructuring list (`[$a, [$b, , $c]] = $x;`),
+        // so an array nested in another one hands its consecutive comma over to it.
+        if ($this->arrayNestingLevel > 0) {
+            if ($this->tokenizer->peekNext() !== Tokens::T_EQUAL) {
+                $this->nestedConsecutiveComma ??= $consecutiveComma;
+            }
+            $consecutiveComma = null;
+        } else {
+            $consecutiveComma ??= $this->nestedConsecutiveComma;
+            $this->nestedConsecutiveComma = null;
         }
 
         // Once we parsed the whole array, detect if it's a destructuring list or a value,

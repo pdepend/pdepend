@@ -269,6 +269,37 @@ class ASTListExpressionTest extends ASTNodeTestCase
     }
 
     /**
+     * testNestedArrayDestructuringEmptySlot
+     */
+    public function testNestedArrayDestructuringEmptySlot(): void
+    {
+        /** @var ASTArray $array */
+        $array = $this->getFirstNodeOfTypeInFunction(
+            ASTArray::class
+        );
+        $nested = $array->getChild(1)->getChild(0);
+
+        static::assertInstanceOf(ASTArray::class, $nested);
+        static::assertCount(2, $nested->getChildren());
+        static::assertSame('$c', $nested->getChild(1)->getChild(0)->getImage());
+    }
+
+    /**
+     * testNestedArrayWithArrayAndEmptySlot
+     */
+    public function testNestedArrayWithArrayAndEmptySlot(): void
+    {
+        $this->expectException(
+            UnexpectedTokenException::class
+        );
+        $this->expectExceptionMessage(
+            'Unexpected token: ,, line: 4, col: 16, file: '
+        );
+
+        $this->parseCodeResourceForTest();
+    }
+
+    /**
      * testFunctionVoidReturnType
      */
     public function testFunctionVoidReturnType(): void
