@@ -3567,6 +3567,7 @@ abstract class AbstractPHPParser
                 case Tokens::T_DIV_EQUAL:
                 case Tokens::T_MOD_EQUAL:
                 case Tokens::T_MUL_EQUAL:
+                case Tokens::T_POW_EQUAL:
                 case Tokens::T_XOR_EQUAL:
                 case Tokens::T_PLUS_EQUAL:
                 case Tokens::T_MINUS_EQUAL:
@@ -8521,6 +8522,7 @@ abstract class AbstractPHPParser
                 case Tokens::T_DIV_EQUAL:
                 case Tokens::T_MOD_EQUAL:
                 case Tokens::T_MUL_EQUAL:
+                case Tokens::T_POW_EQUAL:
                 case Tokens::T_XOR_EQUAL:
                 case Tokens::T_PLUS_EQUAL:
                 case Tokens::T_MINUS_EQUAL:
