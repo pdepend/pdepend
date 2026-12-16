@@ -166,6 +166,23 @@ class ASTForStatementTest extends ASTNodeTestCase
     }
 
     /**
+     * testForStatementWithMultipleConditionExpressions
+     */
+    public function testForStatementWithMultipleConditionExpressions(): void
+    {
+        $stmt = $this->getFirstForStatementInFunction();
+        $condition = $stmt->getChild(1);
+
+        static::assertInstanceOf(ASTExpression::class, $condition);
+        static::assertCount(2, $condition->getChildren());
+        static::assertInstanceOf(ASTForUpdate::class, $stmt->getChild(2));
+        static::assertEquals(4, $condition->getStartLine());
+        static::assertEquals(18, $condition->getStartColumn());
+        static::assertEquals(4, $condition->getEndLine());
+        static::assertEquals(33, $condition->getEndColumn());
+    }
+
+    /**
      * testSecondChildOfForStatementCanBeLeftBlank
      */
     public function testSecondChildOfForStatementCanBeLeftBlank(): void
