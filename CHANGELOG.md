@@ -19,7 +19,7 @@ Fixed
 -----
 
 - Fixed [#984](https://github.com/pdepend/pdepend/pull/984): Parse PHP 8.4 static member access on a new expression without parentheses, like `new Foo()::$bar`.
-- Fixed: Parse a skipped element in an array destructuring nested in another one, like `[$a, [$b, , $c]] = $x;`.
+- Fixed [#998](https://github.com/pdepend/pdepend/pull/998): Parse a skipped element in an array destructuring nested in another one, like `[$a, [$b, , $c]] = $x;`.
 
 pdepend-3.0.0 (2026/10/01)
 ==========================
