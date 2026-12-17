@@ -157,7 +157,11 @@ class ChartTest extends AbstractTestCase
      */
     public function testGeneratedSvgImageContainsExpectedPackages(): void
     {
-        $nodes = new ASTArtifactList($this->createPackages(true, true));
+        $nodes = new ASTArtifactList([
+            ...$this->createPackages(true, true),
+            $this->createPackage(true, 'Customer\\Product'),
+            $this->createPackage(true, 'Admin\\Product'),
+        ]);
 
         $analyzer = new DependencyAnalyzer();
         $analyzer->analyze($nodes);
@@ -180,6 +184,12 @@ class ChartTest extends AbstractTestCase
         $xmlElement = $xpath->query("//s:ellipse[@title='package1']");
         static::assertNotFalse($xmlElement);
         static::assertEquals(1, $xmlElement->length);
+
+        foreach (['Customer\\Product', 'Admin\\Product'] as $name) {
+            $labels = $xpath->query("//s:text[.='$name']");
+            static::assertNotFalse($labels);
+            static::assertCount(1, $labels);
+        }
     }
 
     /**
