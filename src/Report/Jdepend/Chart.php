@@ -192,14 +192,13 @@ class Chart extends AbstractASTVisitor implements CodeAwareGenerator, FileAwareG
                 $layer->appendChild($ellipse);
             }
 
-            $result = preg_match('#\\\\([^\\\\]+)$#', $item['name'], $found);
-            if ($result) {
+            if (preg_match('#\\\\[^\\\\]+$#', $item['name'])) {
                 $angle = random_int(0, 314) / 100 - 1.57;
                 $legend = $legendTemplate->cloneNode(true);
                 if ($legend instanceof DOMElement) {
                     $legend->setAttribute('x', (string) ($e + $item['ratio'] * (1 + cos($angle))));
                     $legend->setAttribute('y', (string) ($f + $item['ratio'] * (1 + sin($angle))));
-                    $legend->nodeValue = $found[1];
+                    $legend->nodeValue = $item['name'];
                     $legendTemplate->parentNode->appendChild($legend);
                 }
             }
