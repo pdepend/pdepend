@@ -6175,6 +6175,8 @@ abstract class AbstractPHPParser
             }
 
             $array->addChild($this->parseArrayElement($static));
+            $consecutiveComma ??= $this->pendingConsecutiveComma;
+            $this->pendingConsecutiveComma = null;
 
             $this->consumeComments();
 
@@ -6193,7 +6195,6 @@ abstract class AbstractPHPParser
         }
 
         --$this->arrayDepth;
-        $consecutiveComma ??= $this->pendingConsecutiveComma;
         $this->pendingConsecutiveComma = $outerPendingComma;
 
         // In `[[$a, , $b], $c] = $x`, only the outer array is followed by =,
@@ -6340,20 +6341,38 @@ abstract class AbstractPHPParser
             throw $this->getUnexpectedNextTokenException();
         }
 
-        $element->addChild($this->parseExpression());
+        $value = $this->parseExpression();
+        $element->addChild($value);
 
         $this->consumeComments();
         if (Tokens::T_DOUBLE_ARROW === $this->tokenizer->peek()) {
+            $this->ensureNoPendingConsecutiveComma();
             $this->consumeToken(Tokens::T_DOUBLE_ARROW);
             $this->consumeComments();
 
             if ($this->parseOptionalByReference()) {
                 $element->setByReference();
             }
-            $element->addChild($this->parseExpression());
+            $value = $this->parseExpression();
+            $element->addChild($value);
+        }
+
+        // In `[$map[key([1, , 2])]] = $x`, the inner array is not part of the destructuring list
+        if (!$value instanceof ASTArray) {
+            $this->ensureNoPendingConsecutiveComma();
         }
 
         return $this->setNodePositionsAndReturn($element);
+    }
+
+    /**
+     * @throws UnexpectedTokenException
+     */
+    private function ensureNoPendingConsecutiveComma(): void
+    {
+        if ($this->pendingConsecutiveComma) {
+            throw $this->getUnexpectedTokenException($this->pendingConsecutiveComma);
+        }
     }
 
     /**

@@ -320,6 +320,21 @@ class ASTListExpressionTest extends ASTNodeTestCase
     }
 
     /**
+     * The outer array is a destructuring list, the one in the index of its first element is still a value.
+     */
+    public function testArrayValueWithEmptySlotInsideDestructuring(): void
+    {
+        $this->expectException(
+            UnexpectedTokenException::class
+        );
+        $this->expectExceptionMessage(
+            'Unexpected token: ,, line: 4, col: 17, file: '
+        );
+
+        $this->parseCodeResourceForTest();
+    }
+
+    /**
      * testFunctionVoidReturnType
      */
     public function testFunctionVoidReturnType(): void
