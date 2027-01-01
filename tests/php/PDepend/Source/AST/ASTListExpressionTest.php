@@ -269,6 +269,57 @@ class ASTListExpressionTest extends ASTNodeTestCase
     }
 
     /**
+     * Only the outer array is followed by =, the nested ones are still destructuring lists.
+     */
+    public function testNestedArrayDestructuringWithEmptySlots(): void
+    {
+        $array = $this->getFirstNodeOfTypeInFunction(
+            ASTArray::class
+        );
+        static::assertCount(2, $array->getChildren());
+
+        $images = [];
+        foreach ($array->getChildren() as $element) {
+            $nested = $element->getChild(0);
+            static::assertInstanceOf(ASTArray::class, $nested);
+            foreach ($nested->getChildren() as $nestedElement) {
+                $images[] = $nestedElement->getChild(0)->getImage();
+            }
+        }
+        static::assertSame(['$a', '$b', '$c', '$d'], $images);
+    }
+
+    /**
+     * The array around the closure is a value, the one inside it is a destructuring list.
+     */
+    public function testNestedArrayDestructuringWithEmptySlotInClosureInArray(): void
+    {
+        $array = $this->getFirstNodeOfTypeInFunction(
+            ASTArray::class
+        );
+        $lists = $array->findChildrenOfType(ASTArray::class);
+
+        static::assertCount(2, $lists);
+        static::assertCount(1, $lists[0]->getChildren());
+        static::assertCount(2, $lists[1]->getChildren());
+    }
+
+    /**
+     * Without = after any of the arrays it's a value, where an element can't be skipped.
+     */
+    public function testNestedArrayValueWithEmptySlot(): void
+    {
+        $this->expectException(
+            UnexpectedTokenException::class
+        );
+        $this->expectExceptionMessage(
+            'Unexpected token: ,, line: 4, col: 13, file: '
+        );
+
+        $this->parseCodeResourceForTest();
+    }
+
+    /**
      * testFunctionVoidReturnType
      */
     public function testFunctionVoidReturnType(): void
