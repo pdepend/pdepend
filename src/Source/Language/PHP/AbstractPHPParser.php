@@ -294,6 +294,12 @@ abstract class AbstractPHPParser
     /** True while parsing arguments of an attribute expression. */
     private bool $inAttributeArguments = false;
 
+    /** How many arrays or destructuring lists are currently open. */
+    private int $arrayDepth = 0;
+
+    /** Consecutive comma of a nested array, until an enclosing array shows if it's a destructuring list. */
+    private ?Token $pendingConsecutiveComma = null;
+
     /**
      * Internal state flag, that will be set to <b>true</b> when the parser has
      * prefixed a qualified name with the actual namespace.
@@ -6157,6 +6163,9 @@ abstract class AbstractPHPParser
         $consecutiveComma = null;
         $openingToken = $this->tokenizer->prevToken();
         $useSquaredBrackets = ($endDelimiter === Tokens::T_SQUARED_BRACKET_CLOSE);
+        $outerPendingComma = $this->pendingConsecutiveComma;
+        $this->pendingConsecutiveComma = null;
+        ++$this->arrayDepth;
         $this->consumeComments();
 
         while ($endDelimiter !== $this->tokenizer->peek()) {
@@ -6166,6 +6175,8 @@ abstract class AbstractPHPParser
             }
 
             $array->addChild($this->parseArrayElement($static));
+            $consecutiveComma ??= $this->pendingConsecutiveComma;
+            $this->pendingConsecutiveComma = null;
 
             $this->consumeComments();
 
@@ -6181,6 +6192,17 @@ abstract class AbstractPHPParser
                     $this->consumeComments();
                 }
             }
+        }
+
+        --$this->arrayDepth;
+        $this->pendingConsecutiveComma = $outerPendingComma;
+
+        // In `[[$a, , $b], $c] = $x`, only the outer array is followed by =,
+        // so a nested array leaves the check to the array around it
+        if ($this->arrayDepth > 0 && $this->tokenizer->peekNext() !== Tokens::T_EQUAL) {
+            $this->pendingConsecutiveComma ??= $consecutiveComma;
+
+            return $array;
         }
 
         // Once we parsed the whole array, detect if it's a destructuring list or a value,
@@ -6319,20 +6341,38 @@ abstract class AbstractPHPParser
             throw $this->getUnexpectedNextTokenException();
         }
 
-        $element->addChild($this->parseExpression());
+        $value = $this->parseExpression();
+        $element->addChild($value);
 
         $this->consumeComments();
         if (Tokens::T_DOUBLE_ARROW === $this->tokenizer->peek()) {
+            $this->ensureNoPendingConsecutiveComma();
             $this->consumeToken(Tokens::T_DOUBLE_ARROW);
             $this->consumeComments();
 
             if ($this->parseOptionalByReference()) {
                 $element->setByReference();
             }
-            $element->addChild($this->parseExpression());
+            $value = $this->parseExpression();
+            $element->addChild($value);
+        }
+
+        // In `[$map[key([1, , 2])]] = $x`, the inner array is not part of the destructuring list
+        if (!$value instanceof ASTArray) {
+            $this->ensureNoPendingConsecutiveComma();
         }
 
         return $this->setNodePositionsAndReturn($element);
+    }
+
+    /**
+     * @throws UnexpectedTokenException
+     */
+    private function ensureNoPendingConsecutiveComma(): void
+    {
+        if ($this->pendingConsecutiveComma) {
+            throw $this->getUnexpectedTokenException($this->pendingConsecutiveComma);
+        }
     }
 
     /**
